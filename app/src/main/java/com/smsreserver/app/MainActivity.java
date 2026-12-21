@@ -2,6 +2,8 @@ package com.smsreserver.app;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
+import android.provider.Settings;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.widget.LinearLayout;
@@ -23,7 +25,7 @@ public class MainActivity extends Activity {
         layout.setBackgroundColor(Color.BLACK);
 
         TextView title = new TextView(this);
-        title.setText("SMS RESERVER");
+        title.setText("AURRA VPN");
         title.setTextColor(Color.CYAN);
         title.setTextSize(28);
         title.setGravity(Gravity.CENTER);
@@ -47,12 +49,15 @@ public class MainActivity extends Activity {
 
         setContentView(layout);
 
-        impact.setOnClickListener(v ->
-            status.setText("STATUS: READY")
-        );
+        impact.setOnClickListener(v -> {
+            status.setText("OPENING PERMISSION...");
+            startActivity(new Intent(
+                Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+            ));
+        });
 
-        off.setOnClickListener(v ->
-            status.setText("STATUS: OFF")
-        );
+        off.setOnClickListener(v -> {
+            status.setText("STATUS: OFF");
+        });
     }
 }
