@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.widget.LinearLayout;
@@ -13,6 +14,26 @@ import android.widget.Button;
 public class MainActivity extends Activity {
 
     TextView status;
+    boolean sharingEnabled = false;
+
+    private boolean hasNotificationAccess() {
+        String enabledListeners = Settings.Secure.getString(
+            getContentResolver(),
+            "enabled_notification_listeners"
+        );
+
+        if (enabledListeners == null) return false;
+
+        return enabledListeners.contains(getPackageName());
+    }
+
+    private void updateStatus() {
+        if (sharingEnabled && hasNotificationAccess()) {
+            status.setText("STATUS: ON");
+        } else {
+            status.setText("STATUS: OFF");
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,7 +52,6 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER);
 
         status = new TextView(this);
-        status.setText("STATUS: OFF");
         status.setTextColor(Color.WHITE);
         status.setTextSize(18);
         status.setGravity(Gravity.CENTER);
@@ -49,15 +69,31 @@ public class MainActivity extends Activity {
 
         setContentView(layout);
 
+        updateStatus();
+
         impact.setOnClickListener(v -> {
-            status.setText("OPENING PERMISSION...");
-            startActivity(new Intent(
-                Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
-            ));
+            if (hasNotificationAccess()) {
+                sharingEnabled = true;
+                updateStatus();
+            } else {
+                startActivity(new Intent(
+                    Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+                ));
+            }
         });
 
         off.setOnClickListener(v -> {
-            status.setText("STATUS: OFF");
+            sharingEnabled = false;
+            updateStatus();
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (status != null) {
+            updateStatus();
+        }
     }
 }
