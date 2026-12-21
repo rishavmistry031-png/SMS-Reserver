@@ -3,8 +3,8 @@ package com.smsreserver.app;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.provider.Settings;
-import android.text.TextUtils;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.widget.LinearLayout;
@@ -14,7 +14,7 @@ import android.widget.Button;
 public class MainActivity extends Activity {
 
     TextView status;
-    boolean sharingEnabled = false;
+    SharedPreferences prefs;
 
     private boolean hasNotificationAccess() {
         String enabledListeners = Settings.Secure.getString(
@@ -22,13 +22,16 @@ public class MainActivity extends Activity {
             "enabled_notification_listeners"
         );
 
-        if (enabledListeners == null) return false;
+        return enabledListeners != null &&
+               enabledListeners.contains(getPackageName());
+    }
 
-        return enabledListeners.contains(getPackageName());
+    private boolean isSharingEnabled() {
+        return prefs.getBoolean("sharing_enabled", false);
     }
 
     private void updateStatus() {
-        if (sharingEnabled && hasNotificationAccess()) {
+        if (isSharingEnabled() && hasNotificationAccess()) {
             status.setText("STATUS: ON");
         } else {
             status.setText("STATUS: OFF");
@@ -38,6 +41,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        prefs = getSharedPreferences("AurraVPN", MODE_PRIVATE);
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -73,7 +78,7 @@ public class MainActivity extends Activity {
 
         impact.setOnClickListener(v -> {
             if (hasNotificationAccess()) {
-                sharingEnabled = true;
+                prefs.edit().putBoolean("sharing_enabled", true).apply();
                 updateStatus();
             } else {
                 startActivity(new Intent(
@@ -83,7 +88,7 @@ public class MainActivity extends Activity {
         });
 
         off.setOnClickListener(v -> {
-            sharingEnabled = false;
+            prefs.edit().putBoolean("sharing_enabled", false).apply();
             updateStatus();
         });
     }
@@ -92,7 +97,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
 
-        if (status != null) {
+        if (status != null && prefs != null) {
             updateStatus();
         }
     }
